@@ -24,7 +24,7 @@ export class Shipment {
   description?: string;
 
   @Prop({ type: Number })
-  weightKg?: number;
+  cbm?: number;
 
   @Prop({
     type: String,

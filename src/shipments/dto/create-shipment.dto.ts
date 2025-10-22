@@ -20,7 +20,7 @@ export class CreateShipmentDto {
 
   @IsOptional()
   @IsNumber()
-  weightKg?: number;
+  cbm?: number;
 
   @IsOptional()
   @IsEnum(ShipmentStatus)

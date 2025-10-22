@@ -5,7 +5,8 @@ export type WarehouseDocument = HydratedDocument<Warehouse>;
 
 export enum WarehouseLocation {
   CHINA = 'china',
-  GHANA = 'ghana',
+  ACCRA = 'accra',
+  KUMASI = 'kumasi',
 }
 
 @Schema({ timestamps: true })
