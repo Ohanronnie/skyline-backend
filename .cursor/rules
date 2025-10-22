@@ -1,0 +1,100 @@
+# Cursor Rules for Container Backend
+
+## Auto-Update E2E Tests
+
+When implementing new API endpoints, automatically update `test/app.e2e-spec.ts` to include comprehensive integration tests covering:
+
+### Auth Endpoints
+
+- `POST /api/auth/login` - Test with valid/invalid credentials
+- `POST /api/auth/refresh` - Test with valid/invalid refresh tokens
+
+### Users Endpoints
+
+- `GET /api/users/me` - Test authenticated user profile retrieval
+- `GET /api/users` - Test admin-only staff listing
+- `POST /api/users` - Test admin-only staff creation
+
+### Test Structure Requirements
+
+1. **Setup**: Use `beforeAll` to start the app and `afterAll` to close it
+2. **Test Data**: Create test users (admin and staff) in `beforeEach`
+3. **Authentication**: Test both authenticated and unauthenticated scenarios
+4. **Authorization**: Test role-based access (admin vs staff)
+5. **Validation**: Test request validation and error responses
+6. **Cleanup**: Clean up test data after each test
+
+### Test Patterns
+
+- Use `supertest` for HTTP requests
+- Test both success (200/201) and error (400/401/403) cases
+- Verify response structure and data types
+- Test JWT token expiration and refresh flow
+- Test password hashing and token generation
+
+### Example Test Structure
+
+```typescript
+describe('Auth (e2e)', () => {
+  let app: INestApplication;
+  let adminToken: string;
+  let staffToken: string;
+
+  beforeAll(async () => {
+    // Setup app and create test users
+  });
+
+  afterAll(async () => {
+    // Cleanup
+  });
+
+  describe('/api/auth/login (POST)', () => {
+    it('should login with valid credentials', () => {
+      // Test valid login
+    });
+
+    it('should reject invalid credentials', () => {
+      // Test invalid login
+    });
+  });
+
+  describe('/api/auth/refresh (POST)', () => {
+    it('should refresh token with valid refresh token', () => {
+      // Test token refresh
+    });
+  });
+});
+
+describe('Users (e2e)', () => {
+  describe('/api/users/me (GET)', () => {
+    it('should return current user profile', () => {
+      // Test authenticated profile retrieval
+    });
+  });
+
+  describe('/api/users (GET)', () => {
+    it('should list users for admin', () => {
+      // Test admin access
+    });
+
+    it('should reject non-admin access', () => {
+      // Test authorization
+    });
+  });
+
+  describe('/api/users (POST)', () => {
+    it('should create user for admin', () => {
+      // Test admin user creation
+    });
+  });
+});
+```
+
+## Code Quality Rules
+
+- Always use proper TypeScript types
+- Include comprehensive error handling
+- Follow NestJS best practices
+- Use proper validation decorators
+- Implement proper security measures (JWT, bcrypt, role-based access)
+- Write descriptive test names and comments
