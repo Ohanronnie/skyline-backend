@@ -11,8 +11,9 @@ export class CreateShipmentDto {
   @IsString()
   trackingNumber: string;
 
+  @IsOptional()
   @IsMongoId()
-  customerId: string;
+  customerId?: string;
 
   @IsOptional()
   @IsString()

@@ -26,8 +26,8 @@ export class Shipment {
   @Prop({ required: true })
   trackingNumber: string;
 
-  @Prop({ type: Types.ObjectId, ref: 'Customer', required: true })
-  customerId: string;
+  @Prop({ type: Types.ObjectId, ref: 'Customer', required: false })
+  customerId?: string;
 
   @Prop()
   description?: string;
