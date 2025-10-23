@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Customer, CustomerDocument } from './customers.schema';
 import { Shipment, ShipmentDocument } from '../shipments/shipments.schema';
+import { Organization } from '../user/users.schema';
 
 @Injectable()
 export class CustomersService {
@@ -13,35 +14,59 @@ export class CustomersService {
     private readonly shipmentModel: Model<ShipmentDocument>,
   ) {}
 
-  async create(data: Partial<Customer>): Promise<CustomerDocument> {
-    const doc = new this.customerModel(data);
+  async create(
+    data: Partial<Customer>,
+    organization: Organization,
+  ): Promise<CustomerDocument> {
+    const doc = new this.customerModel({ ...data, organization });
     return doc.save();
   }
 
-  async findAll(): Promise<CustomerDocument[]> {
-    return this.customerModel.find().exec();
+  async findAll(organization: Organization): Promise<CustomerDocument[]> {
+    return this.customerModel.find({ organization }).exec();
   }
 
-  async findOne(id: string): Promise<CustomerDocument> {
-    const found = await this.customerModel.findById(id).exec();
+  async findOne(
+    id: string,
+    organization: Organization,
+  ): Promise<CustomerDocument> {
+    const found = await this.customerModel
+      .findOne({ _id: id, organization })
+      .exec();
     if (!found) throw new NotFoundException('Customer not found');
     return found;
   }
 
-  async findByEmail(email: string): Promise<CustomerDocument | null> {
-    return this.customerModel.findOne({ email: email.toLowerCase() }).exec();
+  async findByEmail(
+    email: string,
+    organization: Organization,
+  ): Promise<CustomerDocument | null> {
+    return this.customerModel
+      .findOne({ email: email.toLowerCase(), organization })
+      .exec();
   }
 
-  async update(id: string, data: Partial<Customer>): Promise<CustomerDocument> {
+  async update(
+    id: string,
+    data: Partial<Customer>,
+    organization: Organization,
+  ): Promise<CustomerDocument> {
     const updated = await this.customerModel
-      .findByIdAndUpdate(id, { $set: data }, { new: true })
+      .findOneAndUpdate(
+        { _id: id, organization },
+        { $set: data },
+        { new: true },
+      )
       .exec();
     if (!updated) throw new NotFoundException('Customer not found');
     return updated;
   }
 
-  async shipments(id: string): Promise<ShipmentDocument[]> {
-    await this.findOne(id);
-    return this.shipmentModel.find({ customerId: id }).exec();
+  async shipments(
+    id: string,
+    organization: Organization,
+  ): Promise<ShipmentDocument[]> {
+    await this.findOne(id, organization);
+    return this.shipmentModel.find({ customerId: id, organization }).exec();
   }
 }

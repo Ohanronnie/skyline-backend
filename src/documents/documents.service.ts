@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { DocumentFile, DocumentFileDocument } from './documents.schema';
+import { Organization } from '../user/users.schema';
 
 @Injectable()
 export class DocumentsService {
@@ -10,28 +11,32 @@ export class DocumentsService {
     private readonly documentModel: Model<DocumentFileDocument>,
   ) {}
 
-  async create(data: Partial<DocumentFile>) {
-    const doc = new this.documentModel(data);
+  async create(data: Partial<DocumentFile>, organization: Organization) {
+    const doc = new this.documentModel({ ...data, organization });
     return doc.save();
   }
 
-  async findAll() {
-    return this.documentModel.find().exec();
+  async findAll(organization: Organization) {
+    return this.documentModel.find({ organization }).exec();
   }
 
-  async findOne(id: string) {
-    const found = await this.documentModel.findById(id).exec();
+  async findOne(id: string, organization: Organization) {
+    const found = await this.documentModel
+      .findOne({ _id: id, organization })
+      .exec();
     if (!found) throw new NotFoundException('Document not found');
     return found;
   }
 
-  async remove(id: string) {
-    const res = await this.documentModel.findByIdAndDelete(id).exec();
+  async remove(id: string, organization: Organization) {
+    const res = await this.documentModel
+      .findOneAndDelete({ _id: id, organization })
+      .exec();
     if (!res) throw new NotFoundException('Document not found');
     return { deleted: true };
   }
 
-  async forShipment(id: string) {
-    return this.documentModel.find({ shipmentId: id }).exec();
+  async forShipment(id: string, organization: Organization) {
+    return this.documentModel.find({ shipmentId: id, organization }).exec();
   }
 }

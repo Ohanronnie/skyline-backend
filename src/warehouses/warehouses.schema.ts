@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
+import { Organization } from '../user/users.schema';
 
 export type WarehouseDocument = HydratedDocument<Warehouse>;
 
@@ -11,6 +12,14 @@ export enum WarehouseLocation {
 
 @Schema({ timestamps: true })
 export class Warehouse {
+  @Prop({
+    type: String,
+    enum: Object.values(Organization),
+    required: true,
+    index: true,
+  })
+  organization: Organization;
+
   @Prop({ required: true })
   name: string;
 

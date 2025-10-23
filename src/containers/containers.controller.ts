@@ -14,7 +14,8 @@ import { LoadShipmentsDto } from './dto/load-shipments.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/roles.decorator';
-import { UserRole } from '../user/users.schema';
+import { UserRole, Organization } from '../user/users.schema';
+import { CurrentOrganization } from '../auth/organization.decorator';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('containers')
@@ -22,35 +23,52 @@ export class ContainersController {
   constructor(private readonly containersService: ContainersService) {}
 
   @Get()
-  async findAll() {
-    return this.containersService.findAll();
+  async findAll(@CurrentOrganization() organization: Organization) {
+    return this.containersService.findAll(organization);
   }
 
   @Roles(UserRole.ADMIN, UserRole.CHINA_STAFF)
   @Post()
-  async create(@Body() dto: CreateContainerDto) {
-    return this.containersService.create(dto);
+  async create(
+    @Body() dto: CreateContainerDto,
+    @CurrentOrganization() organization: Organization,
+  ) {
+    return this.containersService.create(dto, organization);
   }
 
   @Get(':id')
-  async findOne(@Param('id') id: string) {
-    return this.containersService.findOne(id);
+  async findOne(
+    @Param('id') id: string,
+    @CurrentOrganization() organization: Organization,
+  ) {
+    return this.containersService.findOne(id, organization);
   }
 
   @Roles(UserRole.ADMIN, UserRole.CHINA_STAFF)
   @Put(':id')
-  async update(@Param('id') id: string, @Body() dto: UpdateContainerDto) {
-    return this.containersService.update(id, dto);
+  async update(
+    @Param('id') id: string,
+    @Body() dto: UpdateContainerDto,
+    @CurrentOrganization() organization: Organization,
+  ) {
+    return this.containersService.update(id, dto, organization);
   }
 
   @Roles(UserRole.ADMIN, UserRole.CHINA_STAFF)
   @Post(':id/load')
-  async load(@Param('id') id: string, @Body() dto: LoadShipmentsDto) {
-    return this.containersService.loadShipments(id, dto);
+  async load(
+    @Param('id') id: string,
+    @Body() dto: LoadShipmentsDto,
+    @CurrentOrganization() organization: Organization,
+  ) {
+    return this.containersService.loadShipments(id, dto, organization);
   }
 
   @Get(':id/shipments')
-  async listShipments(@Param('id') id: string) {
-    return this.containersService.listShipments(id);
+  async listShipments(
+    @Param('id') id: string,
+    @CurrentOrganization() organization: Organization,
+  ) {
+    return this.containersService.listShipments(id, organization);
   }
 }

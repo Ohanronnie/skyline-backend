@@ -22,7 +22,7 @@ export class AuthController {
   @Throttle({ auth: { limit: 5, ttl: 60000 } })
   @Post('login')
   async login(@Body() dto: LoginDto) {
-    return this.authService.login(dto.email, dto.password);
+    return this.authService.login(dto.email, dto.password, dto.organization);
   }
 
   @Throttle({ auth: { limit: 10, ttl: 60000 } })
@@ -33,6 +33,7 @@ export class AuthController {
     return this.authService.refresh(
       user.userId,
       user.role,
+      user.organization,
       user.warehouseId,
       refreshToken,
     );

@@ -1,4 +1,5 @@
-import { IsEmail, IsString, MinLength } from 'class-validator';
+import { IsEmail, IsEnum, IsString, MinLength } from 'class-validator';
+import { Organization } from '../../user/users.schema';
 
 export class LoginDto {
   @IsEmail()
@@ -7,6 +8,7 @@ export class LoginDto {
   @IsString()
   @MinLength(8)
   password: string;
+
+  @IsEnum(Organization)
+  organization: Organization;
 }
-
-

@@ -1,10 +1,19 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
+import { Organization } from '../user/users.schema';
 
 export type DocumentFileDocument = HydratedDocument<DocumentFile>;
 
 @Schema({ timestamps: { createdAt: true, updatedAt: false } })
 export class DocumentFile {
+  @Prop({
+    type: String,
+    enum: Object.values(Organization),
+    required: true,
+    index: true,
+  })
+  organization: Organization;
+
   @Prop({ required: true })
   name: string;
 

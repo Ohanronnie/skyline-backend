@@ -29,6 +29,7 @@ export class JwtRefreshStrategy extends PassportStrategy(
     return {
       userId: payload.sub,
       role: payload.role,
+      organization: payload.organization,
       warehouseId: payload.warehouseId,
       refreshToken: refreshToken,
     };

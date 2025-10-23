@@ -1,7 +1,7 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { UsersService } from './user/users.service';
-import { UserRole } from './user/users.schema';
+import { UserRole, Organization } from './user/users.schema';
 
 @Injectable()
 export class BootstrapService implements OnModuleInit {
@@ -18,13 +18,22 @@ export class BootstrapService implements OnModuleInit {
       const adminEmail = this.configService.get<string>('ADMIN_EMAIL');
       const adminPassword = this.configService.get<string>('ADMIN_PASSWORD');
       const adminName = this.configService.get<string>('ADMIN_NAME');
+      const adminOrg =
+        this.configService.get<string>('ADMIN_ORGANIZATION') || 'skyline';
 
       if (!adminEmail || !adminPassword || !adminName) {
         this.logger.warn(
           'Admin credentials not configured. Skipping admin user creation. ' +
-            'Set ADMIN_EMAIL, ADMIN_PASSWORD, and ADMIN_NAME to create initial admin.',
+            'Set ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NAME, and optionally ADMIN_ORGANIZATION (skyline|skyrak) to create initial admin.',
         );
         return;
+      }
+
+      // Validate organization
+      if (adminOrg !== 'skyline' && adminOrg !== 'skyrak') {
+        this.logger.error(
+          'ADMIN_ORGANIZATION must be either "skyline" or "skyrak". Defaulting to skyline.',
+        );
       }
 
       // Validate password strength
@@ -42,6 +51,8 @@ export class BootstrapService implements OnModuleInit {
           email: adminEmail,
           password: adminPassword,
           role: UserRole.ADMIN,
+          organization:
+            adminOrg === 'skyrak' ? Organization.SKYRAK : Organization.SKYLINE,
         });
 
         // Auto-verify admin email
@@ -51,7 +62,7 @@ export class BootstrapService implements OnModuleInit {
         await admin.save();
 
         this.logger.log(
-          `Created admin user: ${adminEmail} (email auto-verified)`,
+          `Created admin user: ${adminEmail} for ${adminOrg} organization (email auto-verified)`,
         );
       } else {
         this.logger.log('Admin user already exists');

@@ -5,7 +5,7 @@ import {
   IsString,
   MinLength,
 } from 'class-validator';
-import { UserRole } from '../users.schema';
+import { UserRole, Organization } from '../users.schema';
 
 export class CreateUserDto {
   @IsString()
@@ -17,6 +17,9 @@ export class CreateUserDto {
   @IsString()
   @MinLength(8)
   password: string;
+
+  @IsEnum(Organization)
+  organization: Organization;
 
   @IsOptional()
   @IsEnum(UserRole)

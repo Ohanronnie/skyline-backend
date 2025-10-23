@@ -9,6 +9,11 @@ export enum UserRole {
   GHANA_STAFF = 'ghana_staff',
 }
 
+export enum Organization {
+  SKYLINE = 'skyline',
+  SKYRAK = 'skyrak',
+}
+
 @Schema({ timestamps: true })
 export class User {
   @Prop({ required: true })
@@ -26,6 +31,13 @@ export class User {
     default: UserRole.GHANA_STAFF,
   })
   role: UserRole;
+
+  @Prop({
+    type: String,
+    enum: Object.values(Organization),
+    required: true,
+  })
+  organization: Organization;
 
   @Prop({ type: 'ObjectId', ref: 'Warehouse', default: null })
   warehouseId?: string | null;

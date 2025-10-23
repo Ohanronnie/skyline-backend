@@ -14,6 +14,7 @@ import {
   ShipmentStatus,
 } from '../shipments/shipments.schema';
 import { LoadShipmentsDto } from './dto/load-shipments.dto';
+import { Organization } from '../user/users.schema';
 
 @Injectable()
 export class ContainersService {
@@ -24,17 +25,25 @@ export class ContainersService {
     private readonly shipmentModel: Model<ShipmentDocument>,
   ) {}
 
-  async create(dto: CreateContainerDto): Promise<ContainerDocument> {
-    const doc = new this.containerModel(dto);
+  async create(
+    dto: CreateContainerDto,
+    organization: Organization,
+  ): Promise<ContainerDocument> {
+    const doc = new this.containerModel({ ...dto, organization });
     return doc.save();
   }
 
-  async findAll(): Promise<ContainerDocument[]> {
-    return this.containerModel.find().exec();
+  async findAll(organization: Organization): Promise<ContainerDocument[]> {
+    return this.containerModel.find({ organization }).exec();
   }
 
-  async findOne(id: string): Promise<ContainerDocument> {
-    const found = await this.containerModel.findById(id).exec();
+  async findOne(
+    id: string,
+    organization: Organization,
+  ): Promise<ContainerDocument> {
+    const found = await this.containerModel
+      .findOne({ _id: id, organization })
+      .exec();
     if (!found) throw new NotFoundException('Container not found');
     return found;
   }
@@ -42,18 +51,23 @@ export class ContainersService {
   async update(
     id: string,
     dto: UpdateContainerDto,
+    organization: Organization,
   ): Promise<ContainerDocument> {
     const updated = await this.containerModel
-      .findByIdAndUpdate(id, { $set: dto }, { new: true })
+      .findOneAndUpdate({ _id: id, organization }, { $set: dto }, { new: true })
       .exec();
     if (!updated) throw new NotFoundException('Container not found');
     return updated;
   }
 
-  async loadShipments(containerId: string, dto: LoadShipmentsDto) {
-    const container = await this.findOne(containerId);
+  async loadShipments(
+    containerId: string,
+    dto: LoadShipmentsDto,
+    organization: Organization,
+  ) {
+    const container = await this.findOne(containerId, organization);
     const shipments = await this.shipmentModel
-      .find({ _id: { $in: dto.shipmentIds } })
+      .find({ _id: { $in: dto.shipmentIds }, organization })
       .exec();
 
     if (shipments.length !== dto.shipmentIds.length) {
@@ -61,15 +75,15 @@ export class ContainersService {
     }
 
     await this.shipmentModel.updateMany(
-      { _id: { $in: dto.shipmentIds } },
+      { _id: { $in: dto.shipmentIds }, organization },
       { $set: { containerId: container._id, status: ShipmentStatus.LOADED } },
     );
 
     return { loadedCount: shipments.length };
   }
 
-  async listShipments(containerId: string) {
-    await this.findOne(containerId);
-    return this.shipmentModel.find({ containerId }).exec();
+  async listShipments(containerId: string, organization: Organization) {
+    await this.findOne(containerId, organization);
+    return this.shipmentModel.find({ containerId, organization }).exec();
   }
 }

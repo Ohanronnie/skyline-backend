@@ -41,6 +41,7 @@ export class UsersService {
       email: createDto.email.toLowerCase(),
       passwordHash,
       role: createDto.role ?? UserRole.GHANA_STAFF,
+      organization: createDto.organization,
       emailVerificationToken,
       emailVerificationExpires,
       emailVerified: false,

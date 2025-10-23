@@ -19,9 +19,16 @@ export class AuthService {
     private readonly eventEmitter: EventEmitter2,
   ) {}
 
-  async validateUser(email: string, password: string) {
+  async validateUser(email: string, password: string, organization: string) {
     const user = await this.usersService.findByEmail(email.toLowerCase());
     if (!user) throw new UnauthorizedException('Invalid credentials');
+
+    // Check if organization matches
+    if (user.organization !== organization) {
+      throw new UnauthorizedException(
+        'Invalid credentials or wrong organization selected',
+      );
+    }
 
     // Check if account is active
     if (!user.isActive) {
@@ -43,8 +50,18 @@ export class AuthService {
     return { ...safe, id: user.id };
   }
 
-  async issueTokens(userId: string, role: string, warehouseId?: string | null) {
-    const payload = { sub: userId, role, warehouseId: warehouseId ?? null };
+  async issueTokens(
+    userId: string,
+    role: string,
+    organization: string,
+    warehouseId?: string | null,
+  ) {
+    const payload = {
+      sub: userId,
+      role,
+      organization,
+      warehouseId: warehouseId ?? null,
+    };
     const [accessToken, refreshToken] = await Promise.all([
       this.jwtService.signAsync(payload, {
         secret: this.configService.getOrThrow<string>('JWT_SECRET'),
@@ -59,21 +76,27 @@ export class AuthService {
     return { accessToken, refreshToken };
   }
 
-  async login(email: string, password: string) {
-    const user = await this.validateUser(email, password);
-    const tokens = await this.issueTokens(user.id, user.role, user.warehouseId);
+  async login(email: string, password: string, organization: string) {
+    const user = await this.validateUser(email, password, organization);
+    const tokens = await this.issueTokens(
+      user.id,
+      user.role,
+      user.organization,
+      user.warehouseId,
+    );
     return { user, ...tokens };
   }
 
   async refresh(
     userId: string,
     role: string,
+    organization: string,
     warehouseId: string | null,
     token: string,
   ) {
     const valid = await this.usersService.verifyRefreshToken(userId, token);
     if (!valid) throw new UnauthorizedException('Invalid refresh token');
-    return this.issueTokens(userId, role, warehouseId);
+    return this.issueTokens(userId, role, organization, warehouseId);
   }
 
   async forgotPassword(email: string): Promise<void> {

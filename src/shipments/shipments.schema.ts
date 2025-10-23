@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
+import { Organization } from '../user/users.schema';
 
 export type ShipmentDocument = HydratedDocument<Shipment>;
 
@@ -14,6 +15,14 @@ export enum ShipmentStatus {
 
 @Schema({ timestamps: { createdAt: true, updatedAt: false } })
 export class Shipment {
+  @Prop({
+    type: String,
+    enum: Object.values(Organization),
+    required: true,
+    index: true,
+  })
+  organization: Organization;
+
   @Prop({ required: true })
   trackingNumber: string;
 
